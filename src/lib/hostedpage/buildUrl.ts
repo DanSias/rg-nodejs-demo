@@ -1,13 +1,11 @@
 import type { HostedPageParams, HostedPageDebug } from "./types";
 import { computeHash } from "./hash";
+import { resolveVariant, type HostedPageVariant } from "./variants";
 
-/**
- * RocketGate hosted-page base URLs.
- * Use dev unless NODE_ENV is "production".
- */
-const BASE_URLS = {
-  production: "https://secure.rocketgate.com/hostedpage/servlet/HostedPagePurchase",
-  dev: "https://dev-secure.rocketgate.com/hostedpage/servlet/HostedPagePurchase",
+/** RocketGate base domains (path comes from the variant). */
+const BASE_DOMAINS = {
+  production: "https://secure.rocketgate.com",
+  dev: "https://dev-secure.rocketgate.com",
 } as const;
 
 /** Same URL-encoding the vendor library uses (spaces→+, extra escapes). */
@@ -29,22 +27,29 @@ export interface BuildUrlResult {
 /**
  * Builds the complete RocketGate hosted-page URL including hash.
  *
- * @param params  - All checkout parameters (no secret).
- * @param secret  - ROCKETGATE_HASH_SECRET (never included in the returned URL
- *                  or debug object).
- * @param isProduction - Use the production base URL when true.
+ * @param params       - Checkout parameters from the form (no secret, no method/purchase).
+ * @param secret       - ROCKETGATE_HASH_SECRET (never included in URL or debug output).
+ * @param variant      - Checkout type; controls endpoint flags. Defaults to "purchase".
+ * @param isProduction - Use production base domain when true.
  */
 export function buildHostedPageUrl(
   params: HostedPageParams,
   secret: string,
+  variant: HostedPageVariant = "purchase",
   isProduction = false
 ): BuildUrlResult {
-  const { pairs, hashInputRedacted, hash, hashEncoded } = computeHash(params, secret);
+  const { endpointPath, additionalParams } = resolveVariant(variant);
 
-  const base = isProduction ? BASE_URLS.production : BASE_URLS.dev;
+  // Merge variant flags into params BEFORE canonicalization.
+  // additionalParams wins over any same-named field already in params.
+  const merged: HostedPageParams = { ...params, ...additionalParams };
 
-  // Build query string: each pair is URL-encoded, then hash appended last.
-  // No RocketGate params appear after &hash=.
+  const { pairs, hashInputRedacted, hash, hashEncoded } = computeHash(merged, secret);
+
+  const domain = isProduction ? BASE_DOMAINS.production : BASE_DOMAINS.dev;
+  const base = `${domain}${endpointPath}`;
+
+  // Build query string; hash is always the final parameter.
   const qs = pairs.map(([k, v]) => `${k}=${rgEncode(v)}`).join("&");
   const url = `${base}?${qs}&hash=${hashEncoded}`;
 

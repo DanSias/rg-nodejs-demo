@@ -7,7 +7,11 @@ export interface HostedPageParams {
   amount: string;      // Decimal amount, e.g. "9.99"
   invoice: string;     // Merchant invoice ID (unique per transaction)
   method: string;      // Payment method, typically "CC"
-  purchase: string;    // "true" for purchase
+  purchase: string;    // "true" for purchase; "false" for auth/token
+
+  // Variant flags (injected by resolveVariant; omitted when not applicable)
+  storeCard?: string;  // "true" → tokenization only
+  recurring?: string;  // "true" → rebill/subscription
 
   // Customer
   fname: string;

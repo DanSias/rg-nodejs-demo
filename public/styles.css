@@ -367,3 +367,34 @@ button.btn {
   white-space: pre-wrap;
   margin-top: 0.35rem;
 }
+
+/* ── Select input ─────────────────────────────────────── */
+.field-select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d1d1d6;
+  border-radius: 6px;
+  font-size: 0.925rem;
+  color: #1d1d1f;
+  background: #fff;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+
+.field-select:focus {
+  outline: none;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+}
+
+/* ── Result header (title + variant badge) ────────────── */
+.result-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.result-header h2 { margin: 0; }
+
+/* ── Variant badge ────────────────────────────────────── */
+.badge-variant { background: #ede9fe; color: #5b21b6; }

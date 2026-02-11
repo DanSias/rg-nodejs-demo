@@ -1,16 +1,17 @@
 import { Router, Request, Response } from "express";
 import config from "../lib/env";
 import { buildHostedPageUrl } from "../lib/hostedpage/buildUrl";
+import { VARIANT_OPTIONS, type HostedPageVariant } from "../lib/hostedpage/variants";
 import type { HostedPageParams } from "../lib/hostedpage/types";
 
 const router = Router();
 
-/** Returns a timestamp-based invoice ID suitable for demo use. */
+const VALID_VARIANTS = new Set<HostedPageVariant>(["purchase", "auth", "token", "rebill"]);
+
 function defaultInvoiceId(): string {
   return `INV-${Date.now()}`;
 }
 
-/** Checks whether the required env vars for hosted-page are present. */
 function missingEnvVars(): string[] {
   const missing: string[] = [];
   if (!config.merchantId) missing.push("ROCKETGATE_MERCHANT_ID");
@@ -23,10 +24,10 @@ router.get("/", (_req: Request, res: Response) => {
   const missing = missingEnvVars();
   res.render("hostedpage", {
     title: "Hosted Page Checkout",
-    missing,              // shown when env not configured
+    missing,
+    variantOptions: VARIANT_OPTIONS,
     defaults: {
       amount: "9.99",
-      currency: "USD",
       invoiceId: defaultInvoiceId(),
       firstName: "Jane",
       lastName: "Demo",
@@ -36,10 +37,11 @@ router.get("/", (_req: Request, res: Response) => {
       state: "IL",
       zip: "60601",
       country: "US",
+      checkoutType: "purchase",
       successUrl: `http://localhost:${config.port}/return/success`,
       failUrl: `http://localhost:${config.port}/return/failure`,
     },
-    result: null,         // no result yet on GET
+    result: null,
   });
 });
 
@@ -50,18 +52,18 @@ router.post("/", (req: Request, res: Response) => {
     res.render("hostedpage", {
       title: "Hosted Page Checkout",
       missing,
+      variantOptions: VARIANT_OPTIONS,
       defaults: req.body,
       result: null,
     });
     return;
   }
 
-  // Validate required fields
   const {
     amount, invoiceId, firstName, lastName,
     email, address, city, state, zip, country,
     successUrl, failUrl,
-    redirectImmediately, showDebug,
+    checkoutType, redirectImmediately, showDebug,
   } = req.body as Record<string, string>;
 
   const errors: string[] = [];
@@ -74,6 +76,7 @@ router.post("/", (req: Request, res: Response) => {
     res.render("hostedpage", {
       title: "Hosted Page Checkout",
       missing: [],
+      variantOptions: VARIANT_OPTIONS,
       defaults: req.body,
       result: null,
       errors,
@@ -81,30 +84,36 @@ router.post("/", (req: Request, res: Response) => {
     return;
   }
 
+  // Coerce and validate the variant; fall back to "purchase" for unknown values.
+  const variant: HostedPageVariant = VALID_VARIANTS.has(checkoutType as HostedPageVariant)
+    ? (checkoutType as HostedPageVariant)
+    : "purchase";
+
+  // Build params without method/purchase — those are injected by resolveVariant.
   const params: HostedPageParams = {
     time: String(Date.now()),
-    id: invoiceId,                         // use invoice as the customer/order id
+    id: invoiceId,
     merch: config.merchantId!,
     amount: parseFloat(amount).toFixed(2),
     invoice: invoiceId,
+    // method and purchase will be overridden by resolveVariant inside buildHostedPageUrl
     method: "CC",
     purchase: "true",
     fname: firstName,
     lname: lastName,
-    ...(email    && { email }),
-    ...(address  && { address }),
-    ...(city     && { city }),
-    ...(state    && { state }),
-    ...(zip      && { zip }),
-    ...(country  && { country }),
+    ...(email      && { email }),
+    ...(address    && { address }),
+    ...(city       && { city }),
+    ...(state      && { state }),
+    ...(zip        && { zip }),
+    ...(country    && { country }),
     ...(successUrl && { successUrl }),
     ...(failUrl    && { failUrl }),
   };
 
   const isProduction = config.nodeEnv === "production";
-  const { url, debug } = buildHostedPageUrl(params, config.hashSecret!, isProduction);
+  const { url, debug } = buildHostedPageUrl(params, config.hashSecret!, variant, isProduction);
 
-  // If "Redirect immediately" was checked, just send them there.
   if (redirectImmediately === "on") {
     res.redirect(url);
     return;
@@ -113,9 +122,11 @@ router.post("/", (req: Request, res: Response) => {
   res.render("hostedpage", {
     title: "Hosted Page Checkout",
     missing: [],
+    variantOptions: VARIANT_OPTIONS,
     defaults: req.body,
     result: {
       url,
+      variant,
       debug: showDebug === "on" ? debug : null,
     },
     errors: [],

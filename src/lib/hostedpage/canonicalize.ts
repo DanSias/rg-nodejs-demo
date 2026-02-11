@@ -24,6 +24,8 @@ const FIELD_ORDER: Array<keyof HostedPageParams> = [
   "country",
   "method",
   "purchase",
+  "storeCard",
+  "recurring",
   "successUrl",
   "failUrl",
 ];

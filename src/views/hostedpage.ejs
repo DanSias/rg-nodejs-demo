@@ -3,7 +3,7 @@
 <div class="page-header">
   <a class="back-link" href="/">&larr; Back to overview</a>
   <h1>Hosted Page Checkout</h1>
-  <span class="badge badge-live">Phase 2 — Live</span>
+  <span class="badge badge-live">Phase 3 — Live</span>
 </div>
 
 <%# ── Missing env warning ──────────────────────────────────────── %>
@@ -30,8 +30,20 @@
 
 <%# ── Generated URL result ─────────────────────────────────────── %>
 <% if (result) { %>
+  <%
+    const variantLabels = {
+      purchase: 'Purchase',
+      auth:     'Pre-Authorization (Auth Only)',
+      token:    'Tokenization (Store Card Only)',
+      rebill:   'Rebill / Subscription',
+    };
+    const variantLabel = variantLabels[result.variant] || result.variant;
+  %>
   <div class="card result-card">
-    <h2>Generated Checkout URL</h2>
+    <div class="result-header">
+      <h2>Generated Checkout URL</h2>
+      <span class="badge badge-variant"><%= variantLabel %></span>
+    </div>
 
     <div class="url-row">
       <input class="url-input" type="text" id="generatedUrl" readonly value="<%= result.url %>" />
@@ -75,7 +87,7 @@
   <div class="card">
     <h2>How it works</h2>
     <ol>
-      <li>Fill in the order details and click <strong>Generate link</strong>.</li>
+      <li>Choose a checkout type and fill in the order details.</li>
       <li>Your server signs the parameters with <code>ROCKETGATE_HASH_SECRET</code> using SHA1.</li>
       <li>The signed URL points to the RocketGate-hosted payment page.</li>
       <li>After payment, RocketGate redirects back to your return URLs.</li>
@@ -90,6 +102,19 @@
   <form method="POST" action="/hostedpage">
 
     <div class="form-grid">
+
+      <%# ── Checkout type dropdown ──────────────────────────── %>
+      <div class="field-group field-group--wide">
+        <label for="checkoutType">Checkout type</label>
+        <select id="checkoutType" name="checkoutType" class="field-select">
+          <% for (const opt of variantOptions) { %>
+            <option value="<%= opt.value %>"
+              <%- ((defaults && defaults.checkoutType) || 'purchase') === opt.value ? 'selected' : '' %>>
+              <%= opt.label %>
+            </option>
+          <% } %>
+        </select>
+      </div>
 
       <div class="field-group">
         <label for="amount">Amount</label>

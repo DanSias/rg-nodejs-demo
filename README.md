@@ -77,6 +77,22 @@ ROCKETGATE_HASH_SECRET=your_hash_secret
   input string (with the secret replaced by `****`) so you can verify the
   signing logic.
 
+### Checkout types
+
+The **Checkout type** dropdown controls which flags are merged into the signed
+parameter set before the URL is built. All types use the same servlet endpoint;
+behaviour is determined by the `purchase`, `storeCard`, and `recurring` fields.
+
+| Type | `purchase` | `storeCard` | `recurring` | Use when |
+|---|---|---|---|---|
+| **Purchase** | `true` | — | — | Immediate charge |
+| **Pre-Authorization** | `false` | — | — | Auth-only; capture later |
+| **Tokenization** | `false` | `true` | — | Store card, no charge |
+| **Rebill / Subscription** | `true` | — | `true` | Initial subscription charge |
+
+Variant flags are applied in `src/lib/hostedpage/variants.ts` and merged into the
+params just before canonicalization, so they always appear in the correct hash order.
+
 ### Hash algorithm
 
 Parameters are concatenated as `key=value&key=value&...&secret=<HASH_SECRET>`
@@ -98,6 +114,7 @@ src/
       types.ts            HostedPageParams + HostedPageDebug interfaces
       canonicalize.ts     Stable field ordering for hashing
       hash.ts             SHA1 hash computation
+      variants.ts         Checkout type definitions + resolveVariant()
       buildUrl.ts         Assembles the final checkout URL
   routes/
     index.ts              GET /
