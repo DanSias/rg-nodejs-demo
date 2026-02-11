@@ -1,0 +1,52 @@
+<%- include('partials/header', { title }) %>
+
+<h1>RocketGate Checkout Demos</h1>
+<p class="lead">Choose a checkout integration style to explore:</p>
+
+<div class="card-grid">
+
+  <div class="card">
+    <h2>Hosted Page</h2>
+    <p>
+      The customer is redirected to a RocketGate-hosted payment page.
+      Your server generates a signed URL and hands off the browser.
+    </p>
+    <ul class="feature-list">
+      <li>Minimal PCI scope</li>
+      <li>RocketGate handles the payment form</li>
+      <li>Redirect back on success or failure</li>
+    </ul>
+    <a class="btn" href="/hostedpage">Try Hosted Page &rarr;</a>
+  </div>
+
+  <div class="card">
+    <h2>Embedded Fields</h2>
+    <p>
+      Payment fields are embedded in your page via an iframe or JavaScript widget.
+      Card data never touches your server.
+    </p>
+    <ul class="feature-list">
+      <li>Seamless on-page experience</li>
+      <li>Reduced PCI scope</li>
+      <li>Your branding, RocketGate security</li>
+    </ul>
+    <a class="btn" href="/embedded-fields">Try Embedded Fields &rarr;</a>
+  </div>
+
+  <div class="card">
+    <h2>Full PAN Checkout</h2>
+    <p>
+      Your server collects and submits raw card details directly to the
+      RocketGate SDK. Requires full PCI DSS compliance.
+    </p>
+    <ul class="feature-list">
+      <li>Maximum control over UX</li>
+      <li>Full PCI DSS scope applies</li>
+      <li>Direct SDK integration</li>
+    </ul>
+    <a class="btn" href="/full-pan">Try Full PAN &rarr;</a>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

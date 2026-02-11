@@ -1,0 +1,30 @@
+<%- include('partials/header', { title }) %>
+
+<div class="page-header">
+  <a class="back-link" href="/">&larr; Back to overview</a>
+  <h1>Embedded Fields Checkout</h1>
+  <span class="badge badge-placeholder">Phase 1 — Placeholder</span>
+</div>
+
+<div class="card">
+  <h2>How it works</h2>
+  <ol>
+    <li>Your page loads the RocketGate embedded fields JavaScript.</li>
+    <li>Card fields are rendered inside a secure iframe — raw card data never reaches your server.</li>
+    <li>On submit, the JS library tokenizes the card and posts a token to your server.</li>
+    <li>Your server uses the token with the RocketGate SDK to complete the charge.</li>
+  </ol>
+</div>
+
+<div class="card placeholder-card">
+  <h2>Integration will go here</h2>
+  <p>Phase 2 will add:</p>
+  <ul>
+    <li>The embedded fields widget loaded from RocketGate CDN</li>
+    <li>A form with amount and billing fields</li>
+    <li>A POST handler in <code>src/lib/embeddedFields.ts</code></li>
+  </ul>
+  <p class="muted">No API calls are made in Phase 1.</p>
+</div>
+
+<%- include('partials/footer') %>

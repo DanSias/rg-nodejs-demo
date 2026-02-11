@@ -1,0 +1,35 @@
+<%- include('partials/header', { title }) %>
+
+<div class="page-header">
+  <a class="back-link" href="/">&larr; Back to overview</a>
+  <h1><%= title %></h1>
+  <span class="badge <%= status === 'success' ? 'badge-success' : 'badge-failure' %>">
+    <%= status === 'success' ? 'Success' : 'Failed' %>
+  </span>
+</div>
+
+<div class="card">
+  <h2>Response Parameters</h2>
+  <% const keys = Object.keys(params); %>
+  <% if (keys.length === 0) { %>
+    <p class="muted">No parameters were returned.</p>
+  <% } else { %>
+    <table class="param-table">
+      <thead>
+        <tr><th>Parameter</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <% for (const key of keys) { %>
+          <tr>
+            <td><code><%= key %></code></td>
+            <td><%= params[key] %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<a class="btn" href="/">Back to demos</a>
+
+<%- include('partials/footer') %>

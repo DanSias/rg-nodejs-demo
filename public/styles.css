@@ -1,0 +1,369 @@
+/* ── Reset & base ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Nav ──────────────────────────────────────────────── */
+header {
+  background: #1d1d1f;
+  color: #fff;
+}
+
+.nav {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  color: #ccc;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.15s;
+}
+
+.nav-links a:hover { color: #fff; }
+
+/* ── Layout ───────────────────────────────────────────── */
+.container {
+  max-width: 960px;
+  margin: 2.5rem auto;
+  padding: 0 1.5rem;
+  flex: 1;
+}
+
+/* ── Cards ────────────────────────────────────────────── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.75rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.card p { color: #555; font-size: 0.95rem; line-height: 1.5; }
+
+.placeholder-card { border: 2px dashed #d1d1d6; background: #fafafa; }
+
+/* ── Feature list ─────────────────────────────────────── */
+.feature-list {
+  list-style: none;
+  font-size: 0.9rem;
+  color: #444;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.feature-list li::before { content: "✓ "; color: #34c759; font-weight: 700; }
+
+/* ── Buttons ──────────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  margin-top: auto;
+  padding: 0.55rem 1.25rem;
+  background: #0071e3;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.15s;
+  align-self: flex-start;
+}
+
+.btn:hover { background: #0058b0; }
+
+/* ── Page header ──────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1 { font-size: 1.6rem; }
+
+.back-link {
+  font-size: 0.875rem;
+  color: #0071e3;
+  text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* ── Badges ───────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badge-placeholder { background: #f0f0f5; color: #636366; }
+.badge-success     { background: #d1fae5; color: #065f46; }
+.badge-failure     { background: #fee2e2; color: #991b1b; }
+
+/* ── Typography helpers ───────────────────────────────── */
+.lead { font-size: 1.05rem; color: #444; margin-top: 0.5rem; }
+.muted { color: #888; font-size: 0.875rem; }
+
+h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+
+/* ── Alert ────────────────────────────────────────────── */
+.alert {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.alert-warning { background: #fff7ed; border-left: 4px solid #f97316; color: #7c2d12; }
+
+/* ── Table ────────────────────────────────────────────── */
+.param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.param-table th, .param-table td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+.param-table th { font-weight: 600; color: #444; background: #f5f5f7; }
+
+/* ── Code ─────────────────────────────────────────────── */
+code {
+  background: #f0f0f5;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+
+/* ── Footer ───────────────────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.8rem;
+  color: #888;
+  border-top: 1px solid #e5e5ea;
+  margin-top: auto;
+}
+
+/* ── Lists inside cards ───────────────────────────────── */
+.card ol, .card ul:not(.feature-list) {
+  padding-left: 1.25rem;
+  color: #444;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* ── Badges (phase 2) ─────────────────────────────────── */
+.badge-live { background: #dbeafe; color: #1e40af; }
+
+/* ── Forms ────────────────────────────────────────────── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem 1.25rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field-group--wide { grid-column: 1 / -1; }
+
+.field-group label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #444;
+}
+
+.field-group input {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d1d1d6;
+  border-radius: 6px;
+  font-size: 0.925rem;
+  color: #1d1d1f;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+
+.field-group input:focus {
+  outline: none;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+}
+
+.field-group input[readonly] {
+  background: #f5f5f7;
+  color: #555;
+}
+
+/* ── Collapsible sections ─────────────────────────────── */
+.collapsible {
+  margin-top: 0.75rem;
+  border: 1px solid #e5e5ea;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.collapsible summary {
+  cursor: pointer;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: #444;
+  list-style: none;
+  user-select: none;
+}
+
+.collapsible summary::-webkit-details-marker { display: none; }
+
+.collapsible summary::before {
+  content: "▸ ";
+  font-size: 0.75rem;
+  color: #888;
+}
+
+details[open] > summary::before { content: "▾ "; }
+
+/* ── Form options (checkboxes) ────────────────────────── */
+.form-options {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #444;
+  cursor: pointer;
+}
+
+/* ── Buttons (additional variants) ───────────────────── */
+.btn[disabled] {
+  background: #aeaeb2;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.825rem;
+}
+
+button.btn {
+  border: none;
+  cursor: pointer;
+}
+
+/* ── URL result row ───────────────────────────────────── */
+.result-card { gap: 1rem; }
+
+.url-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.url-input {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d1d1d6;
+  border-radius: 6px;
+  font-size: 0.825rem;
+  font-family: "SF Mono", "Fira Code", monospace;
+  background: #f5f5f7;
+  color: #555;
+  min-width: 0;
+}
+
+/* ── Debug panel ──────────────────────────────────────── */
+.debug-panel {
+  margin-top: 1.25rem;
+  border: 1px solid #e5e5ea;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: #fafafa;
+}
+
+.debug-panel summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #444;
+  list-style: none;
+}
+
+.debug-panel summary::-webkit-details-marker { display: none; }
+
+.debug-panel h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #555;
+  margin-top: 0.75rem;
+}
+
+.debug-pre {
+  background: #f0f0f5;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+  font-family: "SF Mono", "Fira Code", monospace;
+  color: #333;
+  word-break: break-all;
+  white-space: pre-wrap;
+  margin-top: 0.35rem;
+}

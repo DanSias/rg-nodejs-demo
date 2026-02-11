@@ -1,0 +1,33 @@
+<%- include('partials/header', { title }) %>
+
+<div class="page-header">
+  <a class="back-link" href="/">&larr; Back to overview</a>
+  <h1>Full PAN Checkout</h1>
+  <span class="badge badge-placeholder">Phase 1 — Placeholder</span>
+</div>
+
+<div class="card">
+  <h2>How it works</h2>
+  <ol>
+    <li>The customer enters their full card number (PAN) directly into a form on your server.</li>
+    <li>Your server submits the card data to RocketGate via the Node.js SDK.</li>
+    <li>The SDK returns an approval or decline response.</li>
+  </ol>
+  <div class="alert alert-warning">
+    <strong>PCI DSS:</strong> This integration style brings your server into full PCI DSS scope.
+    Use only in controlled test environments with test credentials.
+  </div>
+</div>
+
+<div class="card placeholder-card">
+  <h2>Integration will go here</h2>
+  <p>Phase 2 will add:</p>
+  <ul>
+    <li>A payment form (card number, expiry, CVV, amount)</li>
+    <li>A POST handler that calls <code>src/lib/fullPan.ts</code></li>
+    <li>Formatted response display</li>
+  </ul>
+  <p class="muted">No API calls are made in Phase 1.</p>
+</div>
+
+<%- include('partials/footer') %>

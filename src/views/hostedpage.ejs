@@ -1,0 +1,226 @@
+<%- include('partials/header', { title }) %>
+
+<div class="page-header">
+  <a class="back-link" href="/">&larr; Back to overview</a>
+  <h1>Hosted Page Checkout</h1>
+  <span class="badge badge-live">Phase 2 — Live</span>
+</div>
+
+<%# ── Missing env warning ──────────────────────────────────────── %>
+<% if (typeof missing !== 'undefined' && missing.length > 0) { %>
+  <div class="alert alert-warning">
+    <strong>Missing configuration.</strong>
+    The following env vars are required but not set:
+    <ul style="margin:0.5rem 0 0 1.25rem">
+      <% for (const v of missing) { %><li><code><%= v %></code></li><% } %>
+    </ul>
+    <a href="/config" style="display:inline-block;margin-top:0.5rem">View /config &rarr;</a>
+  </div>
+<% } %>
+
+<%# ── Validation errors ────────────────────────────────────────── %>
+<% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+  <div class="alert alert-warning">
+    <strong>Please fix the following:</strong>
+    <ul style="margin:0.5rem 0 0 1.25rem">
+      <% for (const e of errors) { %><li><%= e %></li><% } %>
+    </ul>
+  </div>
+<% } %>
+
+<%# ── Generated URL result ─────────────────────────────────────── %>
+<% if (result) { %>
+  <div class="card result-card">
+    <h2>Generated Checkout URL</h2>
+
+    <div class="url-row">
+      <input class="url-input" type="text" id="generatedUrl" readonly value="<%= result.url %>" />
+      <button class="btn btn-sm" onclick="copyUrl()">Copy</button>
+    </div>
+    <span id="copyConfirm" class="muted" style="display:none">Copied!</span>
+
+    <div style="margin-top:1rem">
+      <a class="btn" href="<%= result.url %>" target="_blank" rel="noopener">
+        Continue to checkout &rarr;
+      </a>
+    </div>
+
+    <%# ── Debug panel ──────────────────────────────────────────── %>
+    <% if (result.debug) { %>
+      <details class="debug-panel" open>
+        <summary>Debug — canonical params &amp; hash input</summary>
+
+        <h3>Canonical parameter pairs</h3>
+        <table class="param-table">
+          <thead><tr><th>Key</th><th>Value</th></tr></thead>
+          <tbody>
+            <% for (const [k, v] of result.debug.canonicalPairs) { %>
+              <tr><td><code><%= k %></code></td><td><%= v %></td></tr>
+            <% } %>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:1rem">Hash input string <small class="muted">(secret replaced with ****)</small></h3>
+        <pre class="debug-pre"><%= result.debug.hashInputRedacted %></pre>
+
+        <h3 style="margin-top:1rem">SHA1 hash (base64)</h3>
+        <pre class="debug-pre"><%= result.debug.hash %></pre>
+      </details>
+    <% } %>
+  </div>
+<% } %>
+
+<%# ── How it works ─────────────────────────────────────────────── %>
+<% if (!result) { %>
+  <div class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>Fill in the order details and click <strong>Generate link</strong>.</li>
+      <li>Your server signs the parameters with <code>ROCKETGATE_HASH_SECRET</code> using SHA1.</li>
+      <li>The signed URL points to the RocketGate-hosted payment page.</li>
+      <li>After payment, RocketGate redirects back to your return URLs.</li>
+    </ol>
+  </div>
+<% } %>
+
+<%# ── Form ─────────────────────────────────────────────────────── %>
+<div class="card">
+  <h2><%= result ? 'Generate another link' : 'Order details' %></h2>
+
+  <form method="POST" action="/hostedpage">
+
+    <div class="form-grid">
+
+      <div class="field-group">
+        <label for="amount">Amount</label>
+        <input type="text" id="amount" name="amount"
+               value="<%= (defaults && defaults.amount) || '9.99' %>"
+               placeholder="9.99" required />
+      </div>
+
+      <div class="field-group">
+        <label for="invoiceId">Invoice ID</label>
+        <input type="text" id="invoiceId" name="invoiceId"
+               value="<%= (defaults && defaults.invoiceId) || '' %>"
+               placeholder="INV-1234567890" required />
+      </div>
+
+      <div class="field-group">
+        <label for="firstName">First name</label>
+        <input type="text" id="firstName" name="firstName"
+               value="<%= (defaults && defaults.firstName) || '' %>"
+               placeholder="Jane" required />
+      </div>
+
+      <div class="field-group">
+        <label for="lastName">Last name</label>
+        <input type="text" id="lastName" name="lastName"
+               value="<%= (defaults && defaults.lastName) || '' %>"
+               placeholder="Demo" required />
+      </div>
+
+      <div class="field-group field-group--wide">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email"
+               value="<%= (defaults && defaults.email) || '' %>"
+               placeholder="jane.demo@example.com" />
+      </div>
+
+    </div>
+
+    <details class="collapsible" <%- (defaults && defaults.address) ? 'open' : '' %>>
+      <summary>Billing address <span class="muted">(optional)</span></summary>
+      <div class="form-grid" style="margin-top:0.75rem">
+
+        <div class="field-group field-group--wide">
+          <label for="address">Street address</label>
+          <input type="text" id="address" name="address"
+                 value="<%= (defaults && defaults.address) || '' %>"
+                 placeholder="123 Main St" />
+        </div>
+
+        <div class="field-group">
+          <label for="city">City</label>
+          <input type="text" id="city" name="city"
+                 value="<%= (defaults && defaults.city) || '' %>"
+                 placeholder="Chicago" />
+        </div>
+
+        <div class="field-group">
+          <label for="state">State</label>
+          <input type="text" id="state" name="state"
+                 value="<%= (defaults && defaults.state) || '' %>"
+                 placeholder="IL" maxlength="2" />
+        </div>
+
+        <div class="field-group">
+          <label for="zip">ZIP / Postal code</label>
+          <input type="text" id="zip" name="zip"
+                 value="<%= (defaults && defaults.zip) || '' %>"
+                 placeholder="60601" />
+        </div>
+
+        <div class="field-group">
+          <label for="country">Country</label>
+          <input type="text" id="country" name="country"
+                 value="<%= (defaults && defaults.country) || 'US' %>"
+                 placeholder="US" maxlength="2" />
+        </div>
+
+      </div>
+    </details>
+
+    <details class="collapsible" open>
+      <summary>Return URLs</summary>
+      <div class="form-grid" style="margin-top:0.75rem">
+
+        <div class="field-group field-group--wide">
+          <label for="successUrl">Success URL</label>
+          <input type="url" id="successUrl" name="successUrl"
+                 value="<%= (defaults && defaults.successUrl) || '' %>"
+                 placeholder="http://localhost:3210/return/success" />
+        </div>
+
+        <div class="field-group field-group--wide">
+          <label for="failUrl">Failure URL</label>
+          <input type="url" id="failUrl" name="failUrl"
+                 value="<%= (defaults && defaults.failUrl) || '' %>"
+                 placeholder="http://localhost:3210/return/failure" />
+        </div>
+
+      </div>
+    </details>
+
+    <div class="form-options">
+      <label class="checkbox-label">
+        <input type="checkbox" name="redirectImmediately"
+               <%- (defaults && defaults.redirectImmediately === 'on') ? 'checked' : '' %> />
+        Redirect immediately to RocketGate
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="showDebug"
+               <%- (defaults && defaults.showDebug === 'on') ? 'checked' : '' %> />
+        Show debug panel
+      </label>
+    </div>
+
+    <button class="btn" type="submit"
+            <% if (typeof missing !== 'undefined' && missing.length > 0) { %>disabled<% } %>>
+      Generate link
+    </button>
+
+  </form>
+</div>
+
+<script>
+function copyUrl() {
+  const el = document.getElementById('generatedUrl');
+  if (!el) return;
+  el.select();
+  document.execCommand('copy');
+  const confirm = document.getElementById('copyConfirm');
+  if (confirm) { confirm.style.display = 'inline'; setTimeout(() => { confirm.style.display = 'none'; }, 2000); }
+}
+</script>
+
+<%- include('partials/footer') %>
